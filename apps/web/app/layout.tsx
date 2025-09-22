@@ -4,6 +4,7 @@ import "./globals.css";
 
 import { ThemeProvider, QueryProvider } from "@/components/providers/theme-provider";
 import { MSWProvider } from "@/components/providers/msw-provider";
+import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,6 +40,7 @@ export default function RootLayout({
               disableTransitionOnChange
             >
               {children}
+              <Toaster />
             </ThemeProvider>
           </QueryProvider>
         </MSWProvider>

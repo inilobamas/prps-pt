@@ -49,9 +49,9 @@ export function ClientCharts({ clientId }: ClientChartsProps) {
     switch (selectedMetric) {
       case 'weight':
         return (
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={250} className="sm:h-[300px]">
             <LineChart data={mockWeightData}>
-              <CartesianGrid strokeDasharray="3 3" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" className="dark:stroke-slate-700" opacity={0.5} />
               <XAxis 
                 dataKey={selectedPeriod === 'weekly' ? 'week' : 'date'} 
                 fontSize={12}
@@ -63,13 +63,20 @@ export function ClientCharts({ clientId }: ClientChartsProps) {
               <Tooltip 
                 labelFormatter={(label) => `${label}`}
                 formatter={(value: number) => [`${value} kg`, 'Weight']}
+                contentStyle={{
+                  backgroundColor: 'hsl(var(--popover))',
+                  border: '1px solid hsl(var(--border))',
+                  borderRadius: '6px',
+                  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
+                }}
               />
               <Line 
                 type="monotone" 
                 dataKey="weight" 
-                stroke="hsl(var(--primary))" 
-                strokeWidth={2}
-                dot={{ fill: 'hsl(var(--primary))', strokeWidth: 2, r: 4 }}
+                stroke="#22c55e" 
+                strokeWidth={3}
+                dot={{ fill: '#22c55e', strokeWidth: 2, r: 5 }}
+                activeDot={{ r: 6, fill: '#22c55e' }}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -77,36 +84,56 @@ export function ClientCharts({ clientId }: ClientChartsProps) {
       
       case 'strength':
         return (
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={250} className="sm:h-[300px]">
             <BarChart data={mockStrengthData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" className="dark:stroke-slate-700" opacity={0.5} />
               <XAxis dataKey="exercise" fontSize={12} />
               <YAxis fontSize={12} />
-              <Tooltip formatter={(value: number) => [`${value} kg`, '']} />
-              <Legend />
-              <Bar dataKey="week1" fill="hsl(var(--muted))" name="Week 1" />
-              <Bar dataKey="week4" fill="hsl(var(--primary))" name="Week 4" />
-              <Bar dataKey="week8" fill="hsl(var(--chart-1))" name="Week 8" />
+              <Tooltip 
+                formatter={(value: number) => [`${value} kg`, '']}
+                contentStyle={{
+                  backgroundColor: 'hsl(var(--popover))',
+                  border: '1px solid hsl(var(--border))',
+                  borderRadius: '6px',
+                  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
+                }}
+              />
+              <Legend 
+                wrapperStyle={{ 
+                  fontSize: '12px',
+                  paddingTop: '10px'
+                }}
+              />
+              <Bar dataKey="week1" fill="#94a3b8" name="Week 1" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="week4" fill="#22c55e" name="Week 4" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="week8" fill="#16a34a" name="Week 8" radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )
       
       case 'bodyFat':
         return (
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={250} className="sm:h-[300px]">
             <LineChart data={mockBodyFatData}>
-              <CartesianGrid strokeDasharray="3 3" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" className="dark:stroke-slate-700" opacity={0.5} />
               <XAxis dataKey="month" fontSize={12} />
               <YAxis domain={['dataMin - 1', 'dataMax + 1']} fontSize={12} />
               <Tooltip 
                 formatter={(value: number) => [`${value}%`, 'Body Fat']}
+                contentStyle={{
+                  backgroundColor: 'hsl(var(--popover))',
+                  border: '1px solid hsl(var(--border))',
+                  borderRadius: '6px',
+                  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
+                }}
               />
               <Line 
                 type="monotone" 
                 dataKey="bodyFat" 
-                stroke="hsl(var(--chart-2))" 
-                strokeWidth={2}
-                dot={{ fill: 'hsl(var(--chart-2))', strokeWidth: 2, r: 4 }}
+                stroke="#22c55e" 
+                strokeWidth={3}
+                dot={{ fill: '#22c55e', strokeWidth: 2, r: 5 }}
+                activeDot={{ r: 6, fill: '#22c55e' }}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -155,10 +182,10 @@ export function ClientCharts({ clientId }: ClientChartsProps) {
   return (
     <div className="space-y-6">
       {/* Controls */}
-      <div className="flex flex-col space-y-4 md:flex-row md:items-center md:justify-between md:space-y-0">
-        <div className="flex items-center space-x-4">
+      <div className="flex flex-col space-y-3 sm:space-y-4 md:flex-row md:items-center md:justify-between md:space-y-0">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4">
           <Select value={selectedMetric} onValueChange={(value: 'weight' | 'strength' | 'bodyFat') => setSelectedMetric(value)}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-full sm:w-40">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -169,7 +196,7 @@ export function ClientCharts({ clientId }: ClientChartsProps) {
           </Select>
           
           <Select value={selectedPeriod} onValueChange={(value: 'weekly' | 'monthly') => setSelectedPeriod(value)}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger className="w-full sm:w-32">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -180,7 +207,10 @@ export function ClientCharts({ clientId }: ClientChartsProps) {
         </div>
 
         {/* Trend Badge */}
-        <Badge variant={trendInfo.isPositive ? "default" : "secondary"} className="flex items-center gap-1">
+        <Badge 
+          variant={trendInfo.isPositive ? "default" : "secondary"} 
+          className="flex items-center gap-1 text-xs sm:text-sm px-2 py-1 w-fit"
+        >
           {trendInfo.isPositive ? (
             <TrendingUp className="h-3 w-3" />
           ) : (
@@ -192,24 +222,24 @@ export function ClientCharts({ clientId }: ClientChartsProps) {
 
       {/* Chart */}
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+        <CardHeader className="pb-4">
+          <CardTitle className="flex items-center gap-2 text-lg">
             <BarChart3 className="h-5 w-5" />
             {selectedMetric === 'weight' && 'Weight Progress'}
             {selectedMetric === 'strength' && 'Strength Development'}
             {selectedMetric === 'bodyFat' && 'Body Composition'}
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-sm">
             {selectedPeriod === 'weekly' ? 'Week-by-week' : 'Month-by-month'} tracking and comparison
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-2">
           {renderChart()}
         </CardContent>
       </Card>
 
       {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium">Best Week</CardTitle>

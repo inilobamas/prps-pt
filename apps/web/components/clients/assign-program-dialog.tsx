@@ -70,7 +70,7 @@ export function AssignProgramDialog({ open, onOpenChange, client }: AssignProgra
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh]">
+      <DialogContent className="max-w-5xl max-h-[90vh] w-[95vw] sm:w-full">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Users className="h-5 w-5" />
@@ -81,9 +81,9 @@ export function AssignProgramDialog({ open, onOpenChange, client }: AssignProgra
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="space-y-6">
           {/* Program Selection */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="space-y-4">
             <div>
               <Label className="text-base font-semibold">Available Programs</Label>
               <p className="text-sm text-muted-foreground">
@@ -106,22 +106,28 @@ export function AssignProgramDialog({ open, onOpenChange, client }: AssignProgra
                 </CardContent>
               </Card>
             ) : (
-              <ScrollArea className="h-[400px]">
+              <div className="max-h-[300px] overflow-y-auto pr-2">
                 <RadioGroup value={selectedProgramId} onValueChange={setSelectedProgramId}>
                   <div className="space-y-3">
                     {programs.map((program) => (
-                      <Card key={program.id} className={`cursor-pointer transition-colors ${
-                        selectedProgramId === program.id ? 'ring-2 ring-primary' : ''
-                      }`}>
-                        <CardContent className="p-4">
+                      <Card 
+                        key={program.id} 
+                        className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
+                          selectedProgramId === program.id 
+                            ? 'ring-2 ring-primary shadow-md bg-primary/5' 
+                            : 'hover:bg-muted/50'
+                        }`}
+                        onClick={() => setSelectedProgramId(program.id)}
+                      >
+                        <CardContent className="p-3 sm:p-4">
                           <div className="flex items-start space-x-3">
                             <RadioGroupItem 
                               value={program.id} 
                               id={program.id}
                               className="mt-1" 
                             />
-                            <div className="flex-1 space-y-2">
-                              <div className="flex items-center justify-between">
+                            <div className="flex-1 space-y-1 sm:space-y-2">
+                              <div className="flex items-start sm:items-center justify-between flex-col sm:flex-row gap-1 sm:gap-0">
                                 <Label 
                                   htmlFor={program.id}
                                   className="font-semibold cursor-pointer"
@@ -139,7 +145,7 @@ export function AssignProgramDialog({ open, onOpenChange, client }: AssignProgra
                                 </p>
                               )}
                               
-                              <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                              <div className="flex items-center gap-2 sm:gap-4 text-xs text-muted-foreground flex-wrap">
                                 <div className="flex items-center gap-1">
                                   <Clock className="h-3 w-3" />
                                   Est. 45-60 min/session
@@ -156,12 +162,12 @@ export function AssignProgramDialog({ open, onOpenChange, client }: AssignProgra
                     ))}
                   </div>
                 </RadioGroup>
-              </ScrollArea>
+              </div>
             )}
           </div>
 
           {/* Assignment Details */}
-          <div className="space-y-4">
+          <div className="space-y-4 border-t pt-6">
             <div>
               <Label className="text-base font-semibold">Assignment Details</Label>
               <p className="text-sm text-muted-foreground">
@@ -169,8 +175,8 @@ export function AssignProgramDialog({ open, onOpenChange, client }: AssignProgra
               </p>
             </div>
 
-            <div className="space-y-4">
-              <div className="space-y-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-2 md:col-span-1">
                 <Label htmlFor="startDate">Start Date</Label>
                 <Input
                   id="startDate"
@@ -181,7 +187,7 @@ export function AssignProgramDialog({ open, onOpenChange, client }: AssignProgra
                 />
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 md:col-span-1">
                 <Label htmlFor="endDate">End Date (Optional)</Label>
                 <Input
                   id="endDate"
@@ -190,14 +196,14 @@ export function AssignProgramDialog({ open, onOpenChange, client }: AssignProgra
                   onChange={(e) => setEndDate(e.target.value)}
                   min={startDate}
                 />
-                <div className="flex gap-2">
+                <div className="flex gap-1 flex-wrap">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => setEndDate(calculateEndDate(4))}
                   >
-                    4 weeks
+                    4w
                   </Button>
                   <Button
                     type="button"
@@ -205,7 +211,7 @@ export function AssignProgramDialog({ open, onOpenChange, client }: AssignProgra
                     size="sm"
                     onClick={() => setEndDate(calculateEndDate(8))}
                   >
-                    8 weeks
+                    8w
                   </Button>
                   <Button
                     type="button"
@@ -213,13 +219,13 @@ export function AssignProgramDialog({ open, onOpenChange, client }: AssignProgra
                     size="sm"
                     onClick={() => setEndDate(calculateEndDate(12))}
                   >
-                    12 weeks
+                    12w
                   </Button>
                 </div>
               </div>
 
               {selectedProgram && (
-                <Card className="bg-muted/50">
+                <Card className="md:col-span-1">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-sm flex items-center gap-2">
                       <CheckCircle className="h-4 w-4 text-green-500" />
@@ -245,13 +251,18 @@ export function AssignProgramDialog({ open, onOpenChange, client }: AssignProgra
           </div>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
+          <Button 
+            variant="outline" 
+            onClick={() => onOpenChange(false)}
+            className="w-full sm:w-auto"
+          >
             Cancel
           </Button>
           <Button 
             onClick={handleAssign}
             disabled={!selectedProgramId || assignProgramMutation.isPending}
+            className="w-full sm:w-auto"
           >
             {assignProgramMutation.isPending ? "Assigning..." : "Assign Program"}
           </Button>

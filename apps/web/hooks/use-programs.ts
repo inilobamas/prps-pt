@@ -48,6 +48,45 @@ export function useCreateProgram() {
   })
 }
 
+export function useUpdateProgram() {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: CreateProgramRequest }) => {
+      return apiClient.put<Program>(`/programs/${id}`, data)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['programs'] })
+    },
+  })
+}
+
+export function useDeleteProgram() {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: async (id: string) => {
+      return apiClient.delete(`/programs/${id}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['programs'] })
+    },
+  })
+}
+
+export function useDuplicateProgram() {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: async (id: string) => {
+      return apiClient.post<Program>(`/programs/${id}/duplicate`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['programs'] })
+    },
+  })
+}
+
 export function useAssignProgram() {
   const queryClient = useQueryClient()
   

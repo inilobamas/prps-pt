@@ -25,7 +25,7 @@ export function ClientOverview({ client, onEditClient, onAssignProgram }: Client
   return (
     <div className="space-y-6">
       {/* Client Info */}
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -33,8 +33,8 @@ export function ClientOverview({ client, onEditClient, onAssignProgram }: Client
               Personal Information
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+          <CardContent className="space-y-3 sm:space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Email</label>
                 <div className="flex items-center gap-2 mt-1">
@@ -96,8 +96,8 @@ export function ClientOverview({ client, onEditClient, onAssignProgram }: Client
             </CardTitle>
             <CardDescription>Most recent body measurements</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-3">
+          <CardContent className="space-y-3 sm:space-y-4">
+            <div className="space-y-2 sm:space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Current Weight</span>
                 <div className="flex items-center gap-2">
@@ -131,7 +131,7 @@ export function ClientOverview({ client, onEditClient, onAssignProgram }: Client
       </div>
 
       {/* Program & Progress */}
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -139,8 +139,8 @@ export function ClientOverview({ client, onEditClient, onAssignProgram }: Client
               Current Program
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-3">
+          <CardContent className="space-y-3 sm:space-y-4">
+            <div className="space-y-2 sm:space-y-3">
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Active Program</label>
                 <p className="font-medium">{activeProgramName}</p>
@@ -169,7 +169,7 @@ export function ClientOverview({ client, onEditClient, onAssignProgram }: Client
             <CardDescription>Key performance indicators</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
+            <div className="space-y-2 sm:space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Total Sessions</span>
                 <span className="font-medium">24</span>

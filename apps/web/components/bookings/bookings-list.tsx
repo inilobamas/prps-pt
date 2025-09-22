@@ -14,9 +14,10 @@ import {
   canCancelBooking,
   canRescheduleBooking
 } from '@/hooks/use-bookings'
-import { Plus, Calendar, Clock, User, MapPin } from 'lucide-react'
+import { Plus, Calendar, Clock, User, MapPin, List } from 'lucide-react'
 import { BookingFormDialog } from './booking-form-dialog'
 import { BookingDetailsDialog } from './booking-details-dialog'
+import { BookingsCalendarView } from './bookings-calendar-view'
 import type { Booking } from '@/types/api'
 
 interface BookingsListProps {
@@ -28,6 +29,7 @@ export function BookingsList({ ptId = 'pt-1', viewMode = 'pt' }: BookingsListPro
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const [activeTab, setActiveTab] = useState('upcoming')
+  const [viewType, setViewType] = useState<'list' | 'calendar'>('list')
   
   const { data: bookingsResponse, isLoading } = useBookingsByPT(ptId)
   const bookings = bookingsResponse?.data || []
@@ -126,15 +128,41 @@ export function BookingsList({ ptId = 'pt-1', viewMode = 'pt' }: BookingsListPro
     )
   }
 
+  if (viewType === 'calendar') {
+    return <BookingsCalendarView ptId={ptId} />
+  }
+
   return (
     <>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Bookings</CardTitle>
-          <Button onClick={() => setShowCreateForm(true)} size="sm">
-            <Plus className="h-4 w-4 mr-2" />
-            New Booking
-          </Button>
+          <div className="flex items-center gap-2">
+            <div className="flex rounded-lg border p-1">
+              <Button
+                variant={viewType === 'list' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewType('list')}
+                className="h-8 px-3"
+              >
+                <List className="h-4 w-4 mr-1" />
+                List
+              </Button>
+              <Button
+                variant={viewType === 'calendar' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewType('calendar')}
+                className="h-8 px-3"
+              >
+                <Calendar className="h-4 w-4 mr-1" />
+                Calendar
+              </Button>
+            </div>
+            <Button onClick={() => setShowCreateForm(true)} size="sm">
+              <Plus className="h-4 w-4 mr-2" />
+              New Booking
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab}>

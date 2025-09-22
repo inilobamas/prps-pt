@@ -5,8 +5,22 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Users, Calendar, TrendingUp, Clock, Plus } from "lucide-react"
 import Link from "next/link"
+import { PTSummaryCards } from "@/components/earnings/pt-summary-cards"
+import { PTClientEarningsTable } from "@/components/earnings/pt-client-earnings-table"
+import { usePTEarningsSummary, useClientEarnings, useRemindClient } from "@/hooks/use-earnings"
 
 export default function PTDashboard() {
+  const ptId = 'pt-1' // In real app, get from auth context
+  const earningsFilters = { ptId }
+  
+  const { data: earningsSummary, isLoading: isLoadingSummary } = usePTEarningsSummary(earningsFilters)
+  const { data: clientEarningsData, isLoading: isLoadingClients } = useClientEarnings(earningsFilters)
+  const remindClientMutation = useRemindClient()
+
+  const handleRemindClient = async (clientId: string, clientName: string) => {
+    await remindClientMutation.mutateAsync(clientId)
+  }
+
   return (
     <AppLayout>
       <div className="container mx-auto p-6">
@@ -18,6 +32,52 @@ export default function PTDashboard() {
               Welcome back! Here's an overview of your personal training business.
             </p>
           </div>
+
+          {/* Earnings Summary */}
+          {isLoadingSummary ? (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Card key={i}>
+                  <CardHeader className="space-y-0 pb-2">
+                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mb-2" />
+                    <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-2/3" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : earningsSummary ? (
+            <PTSummaryCards
+              totalEarnings={earningsSummary.totalEarnings}
+              sessionsSold={earningsSummary.sessionsSold}
+              sessionsUsed={earningsSummary.sessionsUsed}
+              sessionsRemaining={earningsSummary.sessionsRemaining}
+            />
+          ) : null}
+
+          {/* Client Earnings Table */}
+          {isLoadingClients ? (
+            <Card>
+              <CardHeader>
+                <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-1/3" />
+                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-1/2" />
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="h-12 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          ) : clientEarningsData ? (
+            <PTClientEarningsTable
+              earnings={clientEarningsData.data}
+              onRemindClient={handleRemindClient}
+            />
+          ) : null}
 
           {/* Stats */}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

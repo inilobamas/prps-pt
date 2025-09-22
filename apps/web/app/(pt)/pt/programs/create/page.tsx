@@ -204,25 +204,28 @@ export default function CreateProgramPage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle>Exercises</CardTitle>
+                    <CardTitle className="flex items-center gap-2">
+                      <GripVertical className="h-5 w-5 text-muted-foreground" />
+                      Exercises
+                    </CardTitle>
                     <CardDescription>
                       Add exercises to your program in the desired order
                     </CardDescription>
                   </div>
-                  <Badge variant="outline">
+                  <Badge variant="outline" className="bg-primary/10">
                     {exercises.filter(ex => ex.name.trim() !== "").length} exercises
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
                 {fields.map((field, index) => (
-                  <Card key={field.id} className="border-muted">
+                  <Card key={field.id} className="border-muted/50 bg-card/50 hover:border-primary/20 transition-colors">
                     <CardContent className="p-4">
                       <div className="flex items-start gap-4">
                         <div className="flex items-center gap-2 mt-8">
-                          <GripVertical className="h-4 w-4 text-muted-foreground cursor-move" />
-                          <Badge variant="outline" className="text-xs">
-                            {index + 1}
+                          <GripVertical className="h-4 w-4 text-muted-foreground cursor-move hover:text-foreground transition-colors" />
+                          <Badge variant="secondary" className="text-xs font-medium">
+                            #{index + 1}
                           </Badge>
                         </div>
 
@@ -312,10 +315,10 @@ export default function CreateProgramPage() {
                   type="button"
                   variant="outline"
                   onClick={addExercise}
-                  className="w-full"
+                  className="w-full h-12 border-dashed border-2 hover:border-primary/50 hover:bg-primary/5 transition-all"
                 >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Exercise
+                  <Plus className="h-5 w-5 mr-2" />
+                  Add Another Exercise
                 </Button>
 
                 {errors.exercises && (

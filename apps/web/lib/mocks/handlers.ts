@@ -224,17 +224,99 @@ export const handlers = [
     )
   }),
 
+  http.get(`${API_BASE}/programs/:id`, ({ params }) => {
+    const program = mockPrograms.find(p => p.id === params.id)
+    if (!program) {
+      return HttpResponse.json(
+        { code: 'PROGRAM_NOT_FOUND', message: 'Program not found' },
+        { status: 404 }
+      )
+    }
+    return HttpResponse.json(createResponse(program, 'Program retrieved successfully'))
+  }),
+
   http.post(`${API_BASE}/programs`, async ({ request }) => {
     const body = await request.json() as any
     const newProgram = {
       id: Math.random().toString(36).substring(2, 9),
       ...body,
       author_id: 'pt-1',
+      exercises: body.exercises.map((exercise: any, index: number) => ({
+        ...exercise,
+        id: Math.random().toString(36).substring(2, 9),
+        order: index + 1,
+      })),
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     }
     mockPrograms.push(newProgram)
     return HttpResponse.json(createResponse(newProgram, 'Program created successfully'), { status: 201 })
+  }),
+
+  http.put(`${API_BASE}/programs/:id`, async ({ params, request }) => {
+    const body = await request.json() as any
+    const programIndex = mockPrograms.findIndex(p => p.id === params.id)
+    
+    if (programIndex === -1) {
+      return HttpResponse.json(
+        { code: 'PROGRAM_NOT_FOUND', message: 'Program not found' },
+        { status: 404 }
+      )
+    }
+    
+    const updatedProgram = {
+      ...mockPrograms[programIndex],
+      ...body,
+      exercises: body.exercises.map((exercise: any, index: number) => ({
+        ...exercise,
+        id: exercise.id || Math.random().toString(36).substring(2, 9),
+        order: index + 1,
+      })),
+      updated_at: new Date().toISOString(),
+    }
+    
+    mockPrograms[programIndex] = updatedProgram
+    return HttpResponse.json(createResponse(updatedProgram, 'Program updated successfully'))
+  }),
+
+  http.delete(`${API_BASE}/programs/:id`, ({ params }) => {
+    const programIndex = mockPrograms.findIndex(p => p.id === params.id)
+    
+    if (programIndex === -1) {
+      return HttpResponse.json(
+        { code: 'PROGRAM_NOT_FOUND', message: 'Program not found' },
+        { status: 404 }
+      )
+    }
+    
+    mockPrograms.splice(programIndex, 1)
+    return HttpResponse.json(createResponse(null, 'Program deleted successfully'))
+  }),
+
+  http.post(`${API_BASE}/programs/:id/duplicate`, ({ params }) => {
+    const originalProgram = mockPrograms.find(p => p.id === params.id)
+    
+    if (!originalProgram) {
+      return HttpResponse.json(
+        { code: 'PROGRAM_NOT_FOUND', message: 'Program not found' },
+        { status: 404 }
+      )
+    }
+    
+    const duplicatedProgram = {
+      ...originalProgram,
+      id: Math.random().toString(36).substring(2, 9),
+      name: `${originalProgram.name} (Copy)`,
+      exercises: originalProgram.exercises.map(exercise => ({
+        ...exercise,
+        id: Math.random().toString(36).substring(2, 9),
+      })),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }
+    
+    mockPrograms.push(duplicatedProgram)
+    return HttpResponse.json(createResponse(duplicatedProgram, 'Program duplicated successfully'), { status: 201 })
   }),
 
   http.post(`${API_BASE}/programs/:id/assign`, async ({ params, request }) => {

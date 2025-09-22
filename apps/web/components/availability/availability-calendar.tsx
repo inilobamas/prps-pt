@@ -4,10 +4,11 @@ import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { useAvailability, formatAvailabilityDay, formatTimeRange } from '@/hooks/use-availability'
-import { Plus, Edit2, ChevronLeft, ChevronRight, Calendar } from 'lucide-react'
+import { useAvailability, formatTimeRange } from '@/hooks/use-availability'
+import { Plus, Edit2, ChevronLeft, ChevronRight, Calendar, Grid, List } from 'lucide-react'
 import { AvailabilityFormDialog } from './availability-form-dialog'
 import { QuickAddSlots } from './quick-add-slots'
+import { MonthlyCalendarView } from './monthly-calendar-view'
 import type { AvailabilitySlot } from '@/types/api'
 
 interface AvailabilityCalendarProps {
@@ -21,6 +22,7 @@ export function AvailabilityCalendar({ ptId = 'pt-1', editable = true }: Availab
   const [editingSlot, setEditingSlot] = useState<AvailabilitySlot | null>(null)
   const [selectedDay, setSelectedDay] = useState<number | null>(null)
   const [currentDate, setCurrentDate] = useState(new Date())
+  const [viewMode, setViewMode] = useState<'weekly' | 'monthly'>('monthly')
   
   const { data: availabilitySlots = [], isLoading } = useAvailability(ptId)
 
@@ -89,8 +91,57 @@ export function AvailabilityCalendar({ ptId = 'pt-1', editable = true }: Availab
     )
   }
 
+  // If monthly view is selected, render the monthly calendar
+  if (viewMode === 'monthly') {
+    return (
+      <>
+        <div className="mb-4">
+          <div className="flex items-center gap-2">
+            <Button
+              variant={viewMode === 'weekly' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setViewMode('weekly')}
+            >
+              <List className="h-4 w-4 mr-2" />
+              Weekly
+            </Button>
+            <Button
+              variant={viewMode === 'monthly' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setViewMode('monthly')}
+            >
+              <Grid className="h-4 w-4 mr-2" />
+              Monthly
+            </Button>
+          </div>
+        </div>
+        <MonthlyCalendarView ptId={ptId} editable={editable} />
+      </>
+    )
+  }
+
   return (
     <>
+      <div className="mb-4">
+        <div className="flex items-center gap-2">
+          <Button
+            variant={viewMode === 'weekly' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setViewMode('weekly')}
+          >
+            <List className="h-4 w-4 mr-2" />
+            Weekly
+          </Button>
+          <Button
+            variant={viewMode === 'monthly' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setViewMode('monthly')}
+          >
+            <Grid className="h-4 w-4 mr-2" />
+            Monthly
+          </Button>
+        </div>
+      </div>
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">

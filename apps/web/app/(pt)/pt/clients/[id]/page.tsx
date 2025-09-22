@@ -99,19 +99,19 @@ export default function ClientDetailPage() {
 
   return (
     <AppLayout>
-      <div className="container mx-auto p-6">
-        <div className="space-y-6">
+      <div className="container mx-auto p-4 sm:p-6">
+        <div className="space-y-4 sm:space-y-6">
           {/* Header */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center space-x-2 sm:space-x-4">
               <Button variant="ghost" size="icon" asChild>
                 <Link href="/pt/clients">
                   <ArrowLeft className="w-4 h-4" />
                 </Link>
               </Button>
               <div>
-                <h1 className="text-3xl font-bold tracking-tight">{client.name}</h1>
-                <div className="flex items-center space-x-2 mt-1">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{client.name}</h1>
+                <div className="flex items-center space-x-2 mt-1 flex-wrap gap-1">
                   <Badge variant="outline">{client.gender || 'Not specified'}</Badge>
                   <Badge variant="outline">{client.age ? `${client.age} years` : 'Age not set'}</Badge>
                   <span className="text-sm text-muted-foreground">
@@ -121,7 +121,7 @@ export default function ClientDetailPage() {
               </div>
             </div>
 
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 flex-wrap gap-2">
               <Button variant="outline" onClick={handleExport}>
                 <Download className="w-4 h-4 mr-2" />
                 Export
@@ -160,8 +160,8 @@ export default function ClientDetailPage() {
           </div>
 
           {/* Tabs */}
-          <Tabs defaultValue="overview" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-3">
+          <Tabs defaultValue="overview" className="space-y-4 sm:space-y-6">
+            <TabsList className="grid w-full grid-cols-3 h-auto p-1">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="charts">Charts</TabsTrigger>
               <TabsTrigger value="notes">Notes</TabsTrigger>

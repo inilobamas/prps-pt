@@ -786,3 +786,65 @@ export const mockAvailabilitySlots: AvailabilitySlot[] = [
     created_at: '2024-09-15T10:00:00Z',
   },
 ]
+
+// Mock PT Earnings Summary
+export const mockPTEarnings = {
+  totalEarnings: 8750000, // IDR 8.75M
+  sessionsSold: 35,
+  sessionsUsed: 23,
+  sessionsRemaining: 12,
+}
+
+// Mock Client Earnings Data
+export const mockClientEarnings = [
+  {
+    id: '1',
+    clientName: 'Bamas Angkasa',
+    packageName: 'Powerlifting Program - Premium',
+    sessionsUsed: 7,
+    totalSessions: 10,
+    totalAmount: 3750000, // IDR 3.75M
+    lastAttended: '2024-09-20T09:00:00Z',
+    status: 'active',
+  },
+  {
+    id: '2',
+    clientName: 'Feriyal Foru',
+    packageName: 'Fat Loss Program - Standard',
+    sessionsUsed: 5,
+    totalSessions: 8,
+    totalAmount: 2400000, // IDR 2.4M
+    lastAttended: '2024-09-19T15:00:00Z',
+    status: 'active',
+  },
+  {
+    id: '3',
+    clientName: 'Rizal Pratama',
+    packageName: 'Muscle Building - Premium',
+    sessionsUsed: 4,
+    totalSessions: 6,
+    totalAmount: 2250000, // IDR 2.25M
+    lastAttended: '2024-09-21T11:00:00Z',
+    status: 'active',
+  },
+  {
+    id: '4',
+    clientName: 'Sinta Permata',
+    packageName: 'General Fitness - Basic',
+    sessionsUsed: 8,
+    totalSessions: 8,
+    totalAmount: 1600000, // IDR 1.6M
+    lastAttended: '2024-09-18T14:00:00Z',
+    status: 'completed',
+  },
+  {
+    id: '5',
+    clientName: 'Dani Kurniawan',
+    packageName: 'Strength Training - Standard',
+    sessionsUsed: 3,
+    totalSessions: 12,
+    totalAmount: 3600000, // IDR 3.6M
+    lastAttended: '2024-09-15T10:00:00Z',
+    status: 'active',
+  },
+]
