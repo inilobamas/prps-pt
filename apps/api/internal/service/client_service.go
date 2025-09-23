@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strconv"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/prps/api/internal/domain"
@@ -37,11 +39,26 @@ type UpdateClientRequest struct {
 }
 
 func (s *ClientService) CreateClient(ctx context.Context, req CreateClientRequest) (*domain.Client, error) {
+	var age sql.NullInt32
+	if req.Age != nil {
+		age = sql.NullInt32{Int32: int32(*req.Age), Valid: true}
+	}
+
+	var gender sql.NullString
+	if req.Gender != nil {
+		gender = sql.NullString{String: *req.Gender, Valid: true}
+	}
+
+	var heightCm sql.NullString
+	if req.HeightCm != nil {
+		heightCm = sql.NullString{String: fmt.Sprintf("%.2f", *req.HeightCm), Valid: true}
+	}
+
 	client, err := s.queries.CreateClient(ctx, repo.CreateClientParams{
 		FullName: req.FullName,
-		Age:      req.Age,
-		Gender:   req.Gender,
-		HeightCm: req.HeightCm,
+		Age:      age,
+		Gender:   gender,
+		HeightCm: heightCm,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create client: %w", err)
@@ -49,11 +66,11 @@ func (s *ClientService) CreateClient(ctx context.Context, req CreateClientReques
 
 	return &domain.Client{
 		ID:        client.ID,
-		UserID:    client.UserID,
+		UserID:    convertNullUUID(client.UserID),
 		FullName:  client.FullName,
-		Age:       client.Age,
-		Gender:    client.Gender,
-		HeightCm:  client.HeightCm,
+		Age:       convertNullInt32(client.Age),
+		Gender:    convertNullString(client.Gender),
+		HeightCm:  convertNullStringToFloat64(client.HeightCm),
 		CreatedAt: client.CreatedAt,
 		UpdatedAt: client.UpdatedAt,
 	}, nil
@@ -70,23 +87,38 @@ func (s *ClientService) GetClient(ctx context.Context, id uuid.UUID) (*domain.Cl
 
 	return &domain.Client{
 		ID:        client.ID,
-		UserID:    client.UserID,
+		UserID:    convertNullUUID(client.UserID),
 		FullName:  client.FullName,
-		Age:       client.Age,
-		Gender:    client.Gender,
-		HeightCm:  client.HeightCm,
+		Age:       convertNullInt32(client.Age),
+		Gender:    convertNullString(client.Gender),
+		HeightCm:  convertNullStringToFloat64(client.HeightCm),
 		CreatedAt: client.CreatedAt,
 		UpdatedAt: client.UpdatedAt,
 	}, nil
 }
 
 func (s *ClientService) UpdateClient(ctx context.Context, id uuid.UUID, req UpdateClientRequest) (*domain.Client, error) {
+	var age sql.NullInt32
+	if req.Age != nil {
+		age = sql.NullInt32{Int32: int32(*req.Age), Valid: true}
+	}
+
+	var gender sql.NullString
+	if req.Gender != nil {
+		gender = sql.NullString{String: *req.Gender, Valid: true}
+	}
+
+	var heightCm sql.NullString
+	if req.HeightCm != nil {
+		heightCm = sql.NullString{String: fmt.Sprintf("%.2f", *req.HeightCm), Valid: true}
+	}
+
 	client, err := s.queries.UpdateClient(ctx, repo.UpdateClientParams{
 		ID:       id,
 		FullName: req.FullName,
-		Age:      req.Age,
-		Gender:   req.Gender,
-		HeightCm: req.HeightCm,
+		Age:      age,
+		Gender:   gender,
+		HeightCm: heightCm,
 	})
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -97,11 +129,11 @@ func (s *ClientService) UpdateClient(ctx context.Context, id uuid.UUID, req Upda
 
 	return &domain.Client{
 		ID:        client.ID,
-		UserID:    client.UserID,
+		UserID:    convertNullUUID(client.UserID),
 		FullName:  client.FullName,
-		Age:       client.Age,
-		Gender:    client.Gender,
-		HeightCm:  client.HeightCm,
+		Age:       convertNullInt32(client.Age),
+		Gender:    convertNullString(client.Gender),
+		HeightCm:  convertNullStringToFloat64(client.HeightCm),
 		CreatedAt: client.CreatedAt,
 		UpdatedAt: client.UpdatedAt,
 	}, nil
@@ -142,14 +174,14 @@ func (s *ClientService) ListClients(ctx context.Context, page, perPage int) ([]*
 	for i, client := range clients {
 		result[i] = &domain.Client{
 			ID:              client.ID,
-			UserID:          client.UserID,
+			UserID:          convertNullUUID(client.UserID),
 			FullName:        client.FullName,
-			Age:             client.Age,
-			Gender:          client.Gender,
-			HeightCm:        client.HeightCm,
+			Age:             convertNullInt32(client.Age),
+			Gender:          convertNullString(client.Gender),
+			HeightCm:        convertNullStringToFloat64(client.HeightCm),
 			CreatedAt:       client.CreatedAt,
 			UpdatedAt:       client.UpdatedAt,
-			LastMeasurement: client.LastMeasurementAt,
+			LastMeasurement: convertInterfaceToTime(client.LastMeasurementAt),
 		}
 	}
 
@@ -167,4 +199,53 @@ func (s *ClientService) ListClients(ctx context.Context, page, perPage int) ([]*
 	}
 
 	return result, pagination, nil
+}
+
+// Helper functions for converting nullable types
+func convertNullUUID(nu uuid.NullUUID) *uuid.UUID {
+	if nu.Valid {
+		return &nu.UUID
+	}
+	return nil
+}
+
+func convertNullInt32(ni sql.NullInt32) *int {
+	if ni.Valid {
+		i := int(ni.Int32)
+		return &i
+	}
+	return nil
+}
+
+func convertNullString(ns sql.NullString) *string {
+	if ns.Valid {
+		return &ns.String
+	}
+	return nil
+}
+
+func convertNullStringToFloat64(ns sql.NullString) *float64 {
+	if ns.Valid {
+		if f, err := strconv.ParseFloat(ns.String, 64); err == nil {
+			return &f
+		}
+	}
+	return nil
+}
+
+func convertNullTime(nt sql.NullTime) *time.Time {
+	if nt.Valid {
+		return &nt.Time
+	}
+	return nil
+}
+
+func convertInterfaceToTime(i interface{}) *time.Time {
+	if i == nil {
+		return nil
+	}
+	if t, ok := i.(time.Time); ok {
+		return &t
+	}
+	return nil
 }

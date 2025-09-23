@@ -68,7 +68,7 @@ type Note struct {
 	CreatedAt  time.Time `json:"created_at" db:"created_at"`
 }
 
-type Program struct {
+type ProgramDB struct {
 	ID            uuid.UUID `json:"id" db:"id"`
 	AuthorPTID    uuid.UUID `json:"author_pt_id" db:"author_pt_id"`
 	Name          string    `json:"name" db:"name"`
@@ -161,4 +161,96 @@ type Booking struct {
 	Location    *string       `json:"location,omitempty" db:"location"`
 	SessionType *string       `json:"session_type,omitempty" db:"session_type"`
 	CreatedAt   time.Time     `json:"created_at" db:"created_at"`
+}
+
+// Additional models to match frontend expectations
+type Envelope struct {
+	Msg  string      `json:"msg"`
+	Data interface{} `json:"data,omitempty"`
+	Meta *Meta       `json:"meta,omitempty"`
+}
+
+type Meta struct {
+	Pagination *PaginationMeta `json:"pagination,omitempty"`
+}
+
+type PaginationMeta struct {
+	CurrentCount int `json:"current_count"`
+	CurrentPage  int `json:"current_page"`
+	PerPage      int `json:"per_page"`
+	TotalPages   int `json:"total_pages"`
+	TotalItems   int `json:"total_items"`
+}
+
+type ErrorResponse struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+type Exercise struct {
+	ID          string  `json:"id"`
+	Name        string  `json:"name"`
+	Sets        *int    `json:"sets,omitempty"`
+	Reps        *int    `json:"reps,omitempty"`
+	Load        *string `json:"load,omitempty"`
+	RestSeconds *int    `json:"rest_seconds,omitempty"`
+	Notes       *string `json:"notes,omitempty"`
+	Order       int     `json:"order"`
+}
+
+type Program struct {
+	ID          string     `json:"id"`
+	Name        string     `json:"name"`
+	Description *string    `json:"description,omitempty"`
+	AuthorID    string     `json:"author_id"`
+	IsTemplate  bool       `json:"is_template"`
+	Exercises   []Exercise `json:"exercises"`
+	CreatedAt   string     `json:"created_at"`
+	UpdatedAt   string     `json:"updated_at"`
+}
+
+type Assignment struct {
+	ID            string  `json:"id"`
+	ProgramID     string  `json:"program_id"`
+	ClientID      string  `json:"client_id"`
+	StartDate     string  `json:"start_date"`
+	EndDate       *string `json:"end_date,omitempty"`
+	Status        string  `json:"status"`
+	AdherenceRate int     `json:"adherence_rate"`
+	CreatedAt     string  `json:"created_at"`
+}
+
+type AdherenceRecord struct {
+	ID           string  `json:"id"`
+	AssignmentID string  `json:"assignment_id"`
+	ExerciseID   string  `json:"exercise_id"`
+	Completed    bool    `json:"completed"`
+	ActualSets   *int    `json:"actual_sets,omitempty"`
+	ActualReps   *int    `json:"actual_reps,omitempty"`
+	ActualLoad   *string `json:"actual_load,omitempty"`
+	Notes        *string `json:"notes,omitempty"`
+	CompletedAt  string  `json:"completed_at"`
+}
+
+type AvailabilitySlot struct {
+	ID          string `json:"id"`
+	PTID        string `json:"pt_id"`
+	DayOfWeek   int    `json:"day_of_week"`
+	StartTime   string `json:"start_time"`
+	EndTime     string `json:"end_time"`
+	IsAvailable bool   `json:"is_available"`
+	CreatedAt   string `json:"created_at"`
+}
+
+type PTProfile struct {
+	ID              string   `json:"id"`
+	Name            string   `json:"name"`
+	Email           string   `json:"email"`
+	Bio             string   `json:"bio"`
+	Specialties     []string `json:"specialties"`
+	Location        string   `json:"location"`
+	Rating          float64  `json:"rating"`
+	PricePerSession int      `json:"price_per_session"`
+	IsAvailable     bool     `json:"is_available"`
+	CreatedAt       string   `json:"created_at"`
 }

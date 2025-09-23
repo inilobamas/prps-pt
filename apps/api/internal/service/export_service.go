@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/prps/api/internal/domain"
 	"github.com/prps/api/internal/repo"
 )
 
@@ -95,14 +94,14 @@ func (s *ExportService) generateCSV(client repo.Client, measurements []repo.Meas
 	writer.Write([]string{"Client", "ID", client.ID.String(), client.CreatedAt.Format("2006-01-02")})
 	writer.Write([]string{"Client", "Name", client.FullName, ""})
 	
-	if client.Age != nil {
-		writer.Write([]string{"Client", "Age", strconv.Itoa(*client.Age), ""})
+	if client.Age.Valid {
+		writer.Write([]string{"Client", "Age", strconv.Itoa(int(client.Age.Int32)), ""})
 	}
-	if client.Gender != nil {
-		writer.Write([]string{"Client", "Gender", *client.Gender, ""})
+	if client.Gender.Valid {
+		writer.Write([]string{"Client", "Gender", client.Gender.String, ""})
 	}
-	if client.HeightCm != nil {
-		writer.Write([]string{"Client", "Height (cm)", fmt.Sprintf("%.2f", *client.HeightCm), ""})
+	if client.HeightCm.Valid {
+		writer.Write([]string{"Client", "Height (cm)", client.HeightCm.String, ""})
 	}
 
 	// Write measurements
